@@ -1,6 +1,7 @@
 {
   "name": "git-explain",
   "version": "0.1.1",
+  "license": "MIT",
   "description": "Abre `gex` en un panel lateral antes de cada git commit y espera tu aprobación",
   "homepage": "https://github.com/xklbr/git-explain",
   "repository": "https://github.com/xklbr/git-explain",

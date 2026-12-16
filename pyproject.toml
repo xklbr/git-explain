@@ -3,6 +3,8 @@ name = "git-explain"
 version = "0.1.1"
 description = "Visor en terminal de los cambios sin confirmar, con explicaciones de Claude"
 requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
 dependencies = ["textual==8.2.8"]
 
 [project.scripts]

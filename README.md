@@ -98,3 +98,7 @@ uv run --script test_git_explain.py
 ```
 
 Usan repos git temporales y un `claude` falso en el `PATH` (el real se quita del `PATH` y la prueba falla si pudiera usarse); no llaman a Claude de verdad.
+
+## Licencia
+
+[MIT](LICENSE)
