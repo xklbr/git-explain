@@ -1,9 +1,10 @@
 {
   "name": "git-explain",
-  "version": "0.1.1",
+  "version": "1.0.0",
   "license": "MIT",
-  "description": "Abre `gex` en un panel lateral antes de cada git commit y espera tu aprobación",
+  "description": "Panel junto al chat con los cambios sin confirmar de tus repos, una explicación por grupo de cambios y aprobación de commits",
   "homepage": "https://github.com/xklbr/git-explain",
   "repository": "https://github.com/xklbr/git-explain",
-  "author": { "name": "git-explain" }
+  "author": { "name": "git-explain" },
+  "types": "./types/index.d.ts"
 }

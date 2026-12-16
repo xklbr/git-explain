@@ -1,74 +1,102 @@
 # Instalar git-explain
 
-git-explain tiene dos partes:
+## Instrucciones para Claude
 
-- **`gex`**: el visor en terminal con los cambios sin confirmar y las explicaciones de Claude.
-- **Plugin de Claude Code**: antes de cada `git commit` que haga Claude abre `gex` en un panel lateral y te pide aprobar o rechazar el commit.
+Ejecuta estos pasos en orden, con tu herramienta de shell. Si el plugin ya está instalado, los mismos pasos lo actualizan. No edites archivos de configuración a mano.
 
-## Requisitos
+### 1. Comprueba la versión de Claude Code
 
-- `git`
-- [`uv`](https://docs.astral.sh/uv/) (instala Python y las dependencias por ti)
-- Claude Code con sesión iniciada con una **suscripción de claude.ai** (`claude auth status` debe mostrar `claude.ai`)
-- Opcional: Rex o `tmux`, para que `gex` se abra solo en un panel lateral. Sin ellos, el plugin te pide ejecutar `gex <repo>` en otra terminal.
+Ejecuta `claude --version`. Necesitas **2.1.336 o más nueva** (el plugin usa `$.process.open`, de la 2.1.336; probado en 2.1.350). Si es más antigua, dile a la persona que ejecute `claude update` (o actualice con el gestor de paquetes con el que lo instaló), que abra Claude Code de nuevo y que repita la frase de instalación. No sigas con los pasos siguientes.
 
-## Privacidad y consumo: léelo antes de instalar
+### 2. Comprueba la sesión
 
-- Para explicar los cambios, **el código modificado se envía a Claude con tu propia cuenta** y **consume los límites de tu plan**, incluso solo por mirar el diff (las explicaciones se piden solas en segundo plano). Si no hay sesión de suscripción, no se llama a Claude y el visor funciona igual.
-- **Nunca se envían** archivos `.env*`, `*.pem`, `*.key`, `id_rsa*`, `*credential*`, `*secret*` y similares, ni lockfiles, archivos generados o minificados. Tampoco la documentación (`*.md`, `*.txt`) ni los catálogos de traducción: solo se muestran para leerlos. Antes de enviar se redactan claves API, tokens y llaves privadas evidentes.
-- Las explicaciones se guardan en caché en `~/.cache/git-explain/`.
-- Para no enviar nada de un commit concreto o apagar el aviso del plugin, usa `GIT_EXPLAIN_GATE=off` (ver más abajo).
+Ejecuta `claude auth status`. Las explicaciones solo funcionan con una suscripción de claude.ai. Si es otro tipo de sesión, avisa a la persona de que el panel funcionará, pero sin explicaciones, y continúa.
 
-## Instalación con un prompt
+### 3. Comprueba la pantalla completa
 
-Pega esto en Claude Code:
+El panel solo se dibuja a la derecha, con clics y rueda, en el modo de pantalla completa de Claude Code (y con una terminal de al menos 110 columnas). Sin él aparece encima del cuadro de texto y el ratón no funciona.
 
-```text
-sigue las instrucciones https://github.com/xklbr/git-explain
-```
+Solo lee, no modifiques nada: mira si `CLAUDE_CODE_NO_FLICKER` vale `1` en el entorno (`echo "$CLAUDE_CODE_NO_FLICKER"`) o si el ajuste `tui` de `~/.claude/settings.json` es `fullscreen`. Si no puedes saberlo, pídele a la persona que escriba `/tui`, que muestra el renderizador activo.
+
+Si no está activado, **dile a la persona cómo activarlo y deja que decida**: escribir `/tui fullscreen` en Claude Code (guarda el ajuste `tui` y reinicia la sesión en pantalla completa), o abrir Claude Code con `CLAUDE_CODE_NO_FLICKER=1 claude`. Con `/tui default` vuelve al modo anterior. No edites sus ajustes sin preguntar y no se lo impongas.
+
+### 4. Instala o actualiza
+
+Ejecuta `claude plugin list` y busca `git-explain@git-explain`.
+
+- **No está instalado**:
+
+  ```sh
+  claude plugin marketplace add https://github.com/xklbr/git-explain
+  claude plugin install git-explain@git-explain
+  ```
+
+- **Ya está instalado** (por ejemplo la versión 0.1.1):
+
+  ```sh
+  claude plugin marketplace update git-explain
+  claude plugin update git-explain@git-explain
+  ```
+
+  Si `marketplace update` dice que no existe el marketplace, usa los comandos de «No está instalado».
+
+### 5. Verifica
+
+`claude plugin list` debe mostrar `git-explain@git-explain` con `Version: 1.0.0` y `Status: enabled`. Si algo falla, muestra el error a la persona y no lo ocultes.
+
+### 6. Si tenía la versión anterior
+
+Busca restos de la versión 0.1.1: `command -v gex` y la carpeta `~/.cache/git-explain`. Si existen, **dile a la persona qué encontraste y pregunta antes de borrar nada**. Con su permiso, los comandos están en [Si tenías la versión anterior](#si-tenías-la-versión-anterior).
+
+### 7. Dile a la persona qué hacer ahora
+
+- Que reinicie Claude Code (tras una actualización, `claude plugin update` responde «Restart to apply changes»; tras una instalación, `claude plugin install` indica que el plugin se aplica al iniciar la próxima sesión o con `/reload-plugins`). Así aparece el comando `/gex`.
+- Que escriba `/gex` para abrir el panel.
+- Que, para explicar, el código cambiado se envía a Claude con su propia cuenta y consume su plan (ver [README](README.md#privacidad-y-consumo)).
+
+Si Claude Code muestra algún aviso de confianza o de permisos del plugin, que lo lea y decida: no lo aceptes por la persona.
 
 ## Instalación manual
 
 ```sh
-uv tool install git+https://github.com/xklbr/git-explain  # comando `gex`
-claude plugin marketplace add https://github.com/xklbr/git-explain        # registra el marketplace
-claude plugin install git-explain@git-explain       # instala el plugin
+claude plugin marketplace add https://github.com/xklbr/git-explain
+claude plugin install git-explain@git-explain
 ```
 
-Reinicia Claude Code. Si `gex` no se encuentra, ejecuta `uv tool update-shell` y abre una terminal nueva.
+Dentro de Claude Code también sirve `/plugin install git-explain --marketplace xklbr/git-explain`.
 
-Verificación:
-
-```sh
-command -v gex          # debe mostrar una ruta
-gex ~/ruta/a/un/repo    # abre el visor (q para salir)
-claude plugin list          # git-explain debe aparecer habilitado
-```
-
-Una instalación local también sirve: `uv tool install /ruta/al/clon` y `claude plugin marketplace add /ruta/al/clon`.
-
-## Cómo funciona el plugin
-
-Cuando Claude va a ejecutar un `git commit` real y el repo tiene cambios sin confirmar, el plugin abre `gex <repo>` (en Rex si hay `REX_BLOCK`, si no en tmux, si no te lo pide) y muestra el prompt normal de permisos de Claude Code para que apruebes o rechaces. No actúa en subagentes, en sesiones no interactivas (`claude -p`), si no hay cambios, ni con `GIT_EXPLAIN_GATE=off`. Si algo falla, no hace nada y el commit sigue su curso normal.
+Después reinicia Claude Code (o ejecuta `/reload-plugins`) y escribe `/gex`. Para que el panel se vea a la derecha, usa el modo de pantalla completa (`/tui fullscreen`) en una terminal de al menos 110 columnas.
 
 ## Actualizar
 
 ```sh
-uv tool install --force git+https://github.com/xklbr/git-explain  # gex (`uv tool upgrade` no detecta los cambios)
-claude plugin marketplace update git-explain     # trae la última versión del plugin
-claude plugin update git-explain@git-explain     # reinicia Claude Code después
+claude plugin marketplace update git-explain
+claude plugin update git-explain@git-explain
 ```
+
+Reinicia Claude Code para aplicar la actualización.
 
 ## Desactivar
 
-- Temporal, una sesión o un comando: `GIT_EXPLAIN_GATE=off claude` (o `GIT_EXPLAIN_GATE=off git commit ...`).
-- Plugin: `claude plugin disable git-explain@git-explain` (y `claude plugin enable git-explain@git-explain` para volver).
+```sh
+claude plugin disable git-explain@git-explain
+claude plugin enable git-explain@git-explain
+```
 
 ## Desinstalar
 
 ```sh
 claude plugin uninstall git-explain@git-explain
 claude plugin marketplace remove git-explain
-uv tool uninstall git-explain
-rm -rf ~/.cache/git-explain      # opcional: borra la caché de explicaciones
 ```
+
+## Si tenías la versión anterior
+
+La versión 0.1.1 era un programa de terminal aparte (`gex`) y dejaba una caché de explicaciones. Ya no se usan. Para quitarlos:
+
+```sh
+uv tool uninstall git-explain
+rm -rf ~/.cache/git-explain
+```
+
+Después actualiza el plugin con los pasos de [Actualizar](#actualizar).

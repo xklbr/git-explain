@@ -1,12 +1,12 @@
 {
   "name": "git-explain",
-  "description": "Revisión de cambios antes de cada commit",
-  "owner": { "name": "git-explain" },
+  "description": "Panel con los cambios sin confirmar y su explicación",
+  "owner": { "name": "xklbr" },
   "plugins": [
     {
       "name": "git-explain",
       "source": "./",
-      "description": "Abre `gex` en un panel lateral antes de cada git commit y espera tu aprobación"
+      "description": "Panel junto al chat con los cambios sin confirmar de tus repos, una explicación por grupo de cambios y aprobación de commits"
     }
   ]
 }
