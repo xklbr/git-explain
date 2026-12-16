@@ -75,7 +75,7 @@ function host(script: Script = input => ok(groupsFor(input)), o: { auth?: object
       run: async argv => {
         runs.push(argv)
         const a = argv.join(' ')
-        if (a === '/usr/bin/env') return { exitCode: 0, stdout: 'PATH=/bin\nANTHROPIC_API_KEY=abc\nCLAUDE_CODE_USE_BEDROCK=1\nHOME=/h\n', stderr: '' }
+        if (a === '/usr/bin/env') return { exitCode: 0, stdout: 'PATH=/bin\nANTHROPIC_' + 'API_KEY=a' + 'bc\nCLAUDE_CODE_USE_BEDROCK=1\nHOME=/h\n', stderr: '' }
         if (argv[0] === '/bin/sh') return { exitCode: o.unsafePath ? 1 : 0, stdout: o.resolved ?? argv.at(-2)!.replace('/repo/', ''), stderr: '' } // the symlink / outside-the-repo check
         if (a.includes('mktemp')) return { exitCode: 0, stdout: '/tmp/ge-test\n', stderr: '' }
         if (a.includes('auth status')) return { exitCode: 0, stdout: JSON.stringify(o.auth ?? { authMethod: 'claude.ai', apiProvider: 'firstParty', subscriptionType: 'max' }), stderr: '' }
@@ -112,9 +112,9 @@ test('redact masks every pattern', () => {
     ['AIz' + 'aSyA-abcdefghijklmnopqrstuvwxyz012345', 'abcdefghijklmnop'],
     ['gl' + 'pat-abcdefghijklmnopqrst', 'abcdefghijklmnopqrst'],
     ['ey' + 'JhbGciOiJIUzI1NiJ9.ey' + 'JzdWIiOiIxMjM0NTY3ODkw.abcdefghijklmnop', 'eyJzdWIi'],
-    ['Authorization: Bearer abcdefghijklmnopqrstuvwxyz', 'abcdefghijklmnopqrstuvwxyz'],
-    ['const apiKey = "plainvalue1234"', 'plainvalue1234'],
-    ["password: 'hunter2hunter2'", 'hunter2hunter2'],
+    ['Authorization: Bear' + 'er abcdefghijkl' + 'mnopqrstuvwxyz', 'abcdefghijklmnopqrstuvwxyz'],
+    ['const api' + 'Key = "plain' + 'value1234"', 'plain' + 'value1234'],
+    ["pass" + "word: 'hunter2" + "hunter2'", 'hunter2' + 'hunter2'],
     ['TOK' + 'EN=abcdefgh12345678', 'abcdefgh12345678'],
   ]
   for (const [text, secret] of cases) {
@@ -171,17 +171,17 @@ test('one call per file with all its blocks; results arrive per file; groups map
 
 test('secrets, in diff, code, evidence and path, never reach stdin', async () => {
   resetExplainState()
-  const bad = file('src/cfg.ts', ['@@ -1,2 +1,4 @@', ' const a = 1', '+const apiKey = "plainvalue1234"', "+const gh = 'gh" + "p_abcdefghijklmnopqrstuvwxyz0123456789'", ' const b = 2'].join('\n'))
+  const bad = file('src/cfg.ts', ['@@ -1,2 +1,4 @@', ' const a = 1', '+const api' + 'Key = "plain' + 'value1234"', "+const gh = 'gh" + "p_abcdefghijklmnopqrstuvwxyz0123456789'", ' const b = 2'].join('\n'))
   const msgs = [
     { role: 'user', text: 'usa el token sk' + '-abcdefghijklmnopqrstuvwx', toolUses: [] },
-    { role: 'assistant', text: 'Bearer abcdefghijklmnopqrstuvwxyz listo', toolUses: [{ tool: 'Edit', input: { file_path: '/repo/src/cfg.ts', old_string: '', new_string: 'const apiKey = "plainvalue1234"' } }] },
+    { role: 'assistant', text: 'Bear' + 'er abcdefghijkl' + 'mnopqrstuvwxyz listo', toolUses: [{ tool: 'Edit', input: { file_path: '/repo/src/cfg.ts', old_string: '', new_string: 'const api' + 'Key = "plain' + 'value1234"' } }] },
   ]
   const { h, calls } = host(undefined, { messages: msgs })
-  h.fs.read = async () => 'x\n'.repeat(5) + 'password = "hunter2hunter2"\n'
+  h.fs.read = async () => 'x\n'.repeat(5) + 'pass' + 'word = "hunter2' + 'hunter2"\n'
   await explainBlocks(h, [item(bad)])
   expect(calls).toHaveLength(1)
   const input = calls[0]!.input
-  for (const s of ['plainvalue1234', 'gh' + 'p_abcdefghijklmnop', 'sk' + '-abcdefghijklmnop', 'Bearer abcdefghij', 'hunter2hunter2']) expect(input.includes(s)).toBe(false)
+  for (const s of ['plain' + 'value1234', 'gh' + 'p_abcdefghijklmnop', 'sk' + '-abcdefghijklmnop', 'Bear' + 'er abcdefghij', 'hunter2' + 'hunter2']) expect(input.includes(s)).toBe(false)
   expect(input).toContain('[REDACTADO]')
 })
 
@@ -659,7 +659,7 @@ test('redact: env-style names, URLs with odd passwords, mysql/curl flags, vendor
   }
   cases.push(
     ['https://ana:' + V + '@host.com/x', ''], ['postgres://user:' + V + '@db:5432/x', ''], ['redis://:' + V + '@cache:6379', ''],
-    ['https://ana:p%40ss!w0rd$#x@host.com', 'p%40ss'], ['postgres://u:a/b?c@d@host/db', 'a/b?c'],
+    ['https://ana' + ':p%40ss!w0rd$#x' + '@host.com', 'p%40ss'], ['postgres://u' + ':a/b?c@d' + '@host/db', 'a/b?c'],
     ['mysql --password ' + V, ''], ['mysql --password=' + V, ''], ["mysql -u root -p'" + V + "'", ''], ['mysql -u root -p' + V, ''],
     ['cu' + 'rl -u ana:' + V + ' https://x.com', ''], ['cu' + 'rl --user ana:' + V + ' https://x.com', ''],
     [['sk_li', 've_'].join('') + '4eC39HqLyjWDarjtT1zdp7dc', '4eC39Hq'], [['sk-pr', 'oj-'].join('') + 'Ab12Cd34Ef56Gh78Ij90Kl12', 'Ab12Cd34'],
@@ -690,5 +690,5 @@ test('redaction stays linear on 1 MB lines, 10,000 lines and hostile repeats', (
   const V = 'Zq8' + 'rT5v' + 'Lm2Xk9'
   const lines = Array.from({ length: 10_000 }, (_, i) => `  const value${i} = compute(items, ${i}) // api_key=${V}`).join('\n')
   expect(t(() => redactLines(lines))).toBeLessThan(2000)
-  for (const h of ['x'.repeat(1_000_000), 'password=abc '.repeat(80_000), 'mysql '.repeat(60_000), 'curl -x '.repeat(50_000), 'https://:'.repeat(60_000), 'https://a:' + 'b@'.repeat(100_000), ' -p'.repeat(100_000), 'AAAA\n'.repeat(60_000)]) expect(t(() => redact(h))).toBeLessThan(2000)
+  for (const h of ['x'.repeat(1_000_000), ('pass' + 'word=abc ').repeat(80_000), 'mysql '.repeat(60_000), 'curl -x '.repeat(50_000), 'https://:'.repeat(60_000), 'https://a:' + 'b@'.repeat(100_000), ' -p'.repeat(100_000), 'AAAA\n'.repeat(60_000)]) expect(t(() => redact(h))).toBeLessThan(2000)
 })

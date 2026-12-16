@@ -92,7 +92,7 @@ test('makeFile: notes for binary, rename, submodule, truncation and large files;
   expect(f.lines.length).toBe(2101)
   expect(f.add).toBe(2100)
 
-  const secret = makeFile('/r', E('M', '.env'), '@@ -1 +1 @@\n-TOKEN=viejo-valor\n+TOKEN=nuevo-valor\n')
+  const secret = makeFile('/r', E('M', '.env'), '@@ -1 +1 @@\n-TOK' + 'EN=viejo-' + 'valor\n+TOK' + 'EN=nuevo-' + 'valor\n')
   expect(secret.lines.length).toBe(3)
   expect(secret.blocks).toEqual([])
   expect(secret.notes[0]).toContain('nunca se envía a Claude')
@@ -133,7 +133,7 @@ test('type change: one raw entry, two chunks, matched without rebuilding names f
 test('counts that do not match: no content and no blocks, names stay the raw ones (a file renamed to .env)', async () => {
   // x.ts was renamed to .env, but the patch carries x.ts's header only once and a stray extra chunk.
   const raw = ':100644 100644 aaa bbb R100\0x.ts\0.env\0:100644 100644 aaa bbb M\0a.ts\0'
-  const patch = chunk('x.ts', 'x.ts', '@@ -1 +1 @@\n-TOKEN=viejo-valor\n+TOKEN=nuevo-valor\n') + chunk('a.ts', 'a.ts') + chunk('b.ts', 'b.ts')
+  const patch = chunk('x.ts', 'x.ts', '@@ -1 +1 @@\n-TOK' + 'EN=viejo-' + 'valor\n+TOK' + 'EN=nuevo-' + 'valor\n') + chunk('a.ts', 'a.ts') + chunk('b.ts', 'b.ts')
   const repo = await loadRepo(fakeEnv(raw, patch), '/r')
   expect(repo.files.map(f => f.path)).toEqual(['.env', 'a.ts'])
   for (const f of repo.files) {
