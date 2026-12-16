@@ -1,12 +1,12 @@
 [project]
 name = "git-explain"
-version = "0.1.0"
+version = "0.1.1"
 description = "Visor en terminal de los cambios sin confirmar, con explicaciones de Claude"
 requires-python = ">=3.11"
 dependencies = ["textual==8.2.8"]
 
 [project.scripts]
-revisar = "git_explain:main"
+gex = "git_explain:main"
 
 [project.urls]
 Homepage = "https://github.com/xklbr/git-explain"

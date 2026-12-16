@@ -4,7 +4,7 @@ Terminal para ver en un solo scroll todos los cambios sin confirmar de varios re
 
 ## Instalación
 
-Para instalar `revisar` y el plugin de Claude Code que lo abre antes de cada commit, mira [INSTALAR.md](INSTALAR.md).
+Para instalar `gex` y el plugin de Claude Code que lo abre antes de cada commit, mira [INSTALAR.md](INSTALAR.md).
 
 ## Uso
 

@@ -72,7 +72,7 @@ class Decisions(unittest.TestCase):
         p = mock.patch.object(gate, "parent_args", return_value=["claude"])
         p.start()
         self.addCleanup(p.stop)
-        fake(self.bin, "revisar")
+        fake(self.bin, "gex")
 
     def test_skips(self):
         clean = make_repo(os.path.join(self.tmp.name, "clean"), dirty=False)
@@ -96,9 +96,9 @@ class Decisions(unittest.TestCase):
         with mock.patch.dict(os.environ, {"REX_BLOCK": "block:1", "TMUX": "x"}):
             reason = gate.decide(self.data)
         self.assertIn("panel lateral", reason)
-        revisar = os.path.join(self.bin, "revisar")
+        gex = os.path.join(self.bin, "gex")
         self.assertEqual(Path(log).read_text().split("\n")[:-1],
-                         ["split", "-b", "block:1", "-c", self.repo, "--", revisar, self.repo])
+                         ["split", "-b", "block:1", "-c", self.repo, "--", gex, self.repo])
 
     def test_tmux_pane(self):
         log = os.path.join(self.tmp.name, "tmux.log")
@@ -107,11 +107,11 @@ class Decisions(unittest.TestCase):
             self.assertIn("panel lateral", gate.decide(self.data))
         args = Path(log).read_text().split("\n")[:-1]
         self.assertEqual(args[0], "split-window")
-        self.assertEqual(args[-2:], [os.path.join(self.bin, "revisar"), self.repo])
+        self.assertEqual(args[-2:], [os.path.join(self.bin, "gex"), self.repo])
 
     def test_no_pane_tells_human(self):
         reason = gate.decide(self.data)
-        self.assertIn(f"revisar {self.repo}", reason)
+        self.assertIn(f"gex {self.repo}", reason)
         self.assertIn("otra terminal", reason)
 
     def test_pane_failure_falls_back(self):
@@ -119,14 +119,14 @@ class Decisions(unittest.TestCase):
         with mock.patch.dict(os.environ, {"REX_BLOCK": "b"}):
             self.assertIn("otra terminal", gate.decide(self.data))
 
-    def test_missing_revisar(self):
-        os.remove(os.path.join(self.bin, "revisar"))
+    def test_missing_gex(self):
+        os.remove(os.path.join(self.bin, "gex"))
         self.assertIn("uv tool install", gate.decide(self.data))
 
     def test_no_second_pane(self):
         log = os.path.join(self.tmp.name, "rex.log")
         fake(self.bin, "rex", f'echo called > "{log}"')
-        fake(self.bin, "ps", f'echo "/venv/bin/python /venv/bin/revisar {self.repo}"')
+        fake(self.bin, "ps", f'echo "/venv/bin/python /venv/bin/gex {self.repo}"')
         with mock.patch.dict(os.environ, {"REX_BLOCK": "b"}):
             self.assertIn("Ya hay un panel", gate.decide(self.data))
         self.assertFalse(os.path.exists(log))
@@ -147,7 +147,7 @@ class Process(unittest.TestCase):
             repo = make_repo(os.path.join(tmp, "r"))
             data = {"tool_name": "Bash", "cwd": repo, "tool_input": {"command": "git commit -m x"}}
             os.mkdir(os.path.join(tmp, "bin"))
-            fake(os.path.join(tmp, "bin"), "revisar")
+            fake(os.path.join(tmp, "bin"), "gex")
             env = {"PATH": f"{tmp}/bin:/usr/bin:/bin"}
             done = subprocess.run([sys.executable, str(HOOK)], input=json.dumps(data),
                                   capture_output=True, text=True, env=env)

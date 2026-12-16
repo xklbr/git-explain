@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Hook PreToolUse (Bash): antes de un `git commit` real abre `revisar` y pide tu aprobación.
+"""Hook PreToolUse (Bash): antes de un `git commit` real abre `gex` y pide tu aprobación.
 
 Solo biblioteca estándar. Cualquier error interno termina en exit 0 sin salida.
 """
@@ -108,14 +108,14 @@ def non_interactive():
     return any(a in ("-p", "--print") for a in parent_args()[1:])
 
 
-def pane_command(revisar, repo, env=None):
+def pane_command(gex, repo, env=None):
     env = os.environ if env is None else env
     rex, tmux = shutil.which("rex"), shutil.which("tmux")
     if env.get("REX_BLOCK") and rex:
-        return [rex, "split", "-b", env["REX_BLOCK"], "-c", repo, "--", revisar, repo]
+        return [rex, "split", "-b", env["REX_BLOCK"], "-c", repo, "--", gex, repo]
     if env.get("TMUX") and tmux:
         target = ["-t", env["TMUX_PANE"]] if env.get("TMUX_PANE") else []
-        return [tmux, "split-window", "-h", *target, "-c", repo, revisar, repo]
+        return [tmux, "split-window", "-h", *target, "-c", repo, gex, repo]
     return None
 
 
@@ -125,7 +125,7 @@ def already_open(repo):
         line = line.strip()
         if line.endswith(" " + repo):
             prefix = line[: -len(repo) - 1].split()
-            if prefix and os.path.basename(prefix[-1]) in ("revisar", "git_explain.py"):
+            if prefix and os.path.basename(prefix[-1]) in ("gex", "git_explain.py"):
                 return True
     return False
 
@@ -145,22 +145,22 @@ def decide(data, env=None):
     if not repo:
         return None
     q = shlex.quote(repo)
-    revisar = shutil.which("revisar")
-    if not revisar:
-        return ("`revisar` no está instalado, así que no se pudo mostrar la revisión. "
+    gex = shutil.which("gex")
+    if not gex:
+        return ("`gex` no está instalado, así que no se pudo mostrar la revisión. "
                 "Instálalo con `uv tool install git+https://github.com/xklbr/git-explain` (ver INSTALAR.md) "
                 "o desactiva este aviso con GIT_EXPLAIN_GATE=off. ¿Confirmas el commit sin revisar?")
     if already_open(repo):
-        return f"Ya hay un panel de `revisar` abierto para {repo}. Revisa los cambios y aprueba o rechaza el commit."
-    cmd = pane_command(revisar, repo)
+        return f"Ya hay un panel de `gex` abierto para {repo}. Revisa los cambios y aprueba o rechaza el commit."
+    cmd = pane_command(gex, repo)
     if cmd:
         try:
             subprocess.run(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                            stderr=subprocess.DEVNULL, timeout=10, check=True)
-            return f"Se abrió `revisar` en un panel lateral para {repo}. Revisa los cambios y aprueba o rechaza el commit."
+            return f"Se abrió `gex` en un panel lateral para {repo}. Revisa los cambios y aprueba o rechaza el commit."
         except (OSError, subprocess.SubprocessError):
             pass
-    return (f"Revisa los cambios antes de confirmar: ejecuta `revisar {q}` en otra terminal "
+    return (f"Revisa los cambios antes de confirmar: ejecuta `gex {q}` en otra terminal "
             "y luego aprueba o rechaza el commit aquí.")
 
 

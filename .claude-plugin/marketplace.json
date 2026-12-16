@@ -6,7 +6,7 @@
     {
       "name": "git-explain",
       "source": "./",
-      "description": "Abre `revisar` en un panel lateral antes de cada git commit y espera tu aprobación"
+      "description": "Abre `gex` en un panel lateral antes de cada git commit y espera tu aprobación"
     }
   ]
 }
