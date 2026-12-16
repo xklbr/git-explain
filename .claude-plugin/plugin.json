@@ -1,0 +1,8 @@
+{
+  "name": "git-explain",
+  "version": "0.1.0",
+  "description": "Abre `revisar` en un panel lateral antes de cada git commit y espera tu aprobación",
+  "homepage": "https://github.com/xklbr/git-explain",
+  "repository": "https://github.com/xklbr/git-explain",
+  "author": { "name": "git-explain" }
+}
