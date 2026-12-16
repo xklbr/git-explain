@@ -24,11 +24,7 @@ git-explain tiene dos partes:
 Pega esto en Claude Code:
 
 ```text
-Instala git-explain desde https://github.com/xklbr/git-explain: (1) ejecuta `uv tool install git+https://github.com/xklbr/git-explain` para el comando `gex`;
-(2) ejecuta `claude plugin marketplace add https://github.com/xklbr/git-explain` y `claude plugin install git-explain@git-explain`.
-Luego verifica que `command -v gex` devuelva una ruta y que
-`claude plugin list` muestre git-explain habilitado. Si falta `uv`, dime cómo instalarlo y no lo instales tú.
-Avísame que debo reiniciar Claude Code al terminar.
+sigue las instrucciones https://github.com/xklbr/git-explain
 ```
 
 ## Instalación manual

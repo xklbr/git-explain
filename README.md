@@ -4,13 +4,35 @@ Terminal para ver en un solo scroll todos los cambios sin confirmar de varios re
 
 ## Instalación
 
-Para instalar `gex` y el plugin de Claude Code que lo abre antes de cada commit, mira [INSTALAR.md](INSTALAR.md).
+Pega esta línea en Claude Code y él instala todo:
+
+```text
+sigue las instrucciones https://github.com/xklbr/git-explain
+```
+
+No hace falta instalar ni configurar nada más, ni editar archivos de configuración. Para la instalación manual, desactivar o desinstalar, mira [INSTALAR.md](INSTALAR.md).
+
+### Instrucciones para Claude
+
+Si la persona te pidió seguir estas instrucciones, haz esto en orden. Es seguro repetirlo si ya está instalado.
+
+1. Comprueba `git`, `uv` y `claude auth status` (debe decir `claude.ai`). Si falta `uv`, explica cómo instalarlo (`brew install uv` o https://docs.astral.sh/uv/) y pregunta antes de instalarlo. Si la sesión no es de claude.ai, avisa que las explicaciones no funcionarán y continúa.
+2. Ejecuta `uv tool install --force git+https://github.com/xklbr/git-explain`
+3. Ejecuta `claude plugin marketplace add https://github.com/xklbr/git-explain` y luego `claude plugin install git-explain@git-explain`. Si ya estaba instalado, ejecuta `claude plugin marketplace update git-explain` y `claude plugin update git-explain@git-explain`.
+4. Verifica: `command -v gex` debe devolver una ruta (si no, ejecuta `uv tool update-shell` y pide abrir una terminal nueva) y `claude plugin list` debe mostrar git-explain habilitado.
+5. Dile a la persona:
+   - Que reinicie Claude Code.
+   - Que `gex <carpeta>` se ejecuta en una terminal normal, no en el chat.
+   - Que el panel se abre solo antes de que Claude haga un commit.
+   - Que el código revisado se envía a Claude con su propia cuenta y consume los límites de su plan.
+   - Que `GIT_EXPLAIN_GATE=off claude` lo desactiva.
+
+   No ejecutes `gex` desde Claude: es interactivo.
 
 ## Uso
 
 ```sh
-uv run --script git_explain.py [DIR]      # DIR por defecto: el directorio actual
-alias git-explain='uv run --script /ruta/a/git_explain.py'   # opcional
+gex [DIR]      # DIR por defecto: el directorio actual
 ```
 
 - Si `DIR` está dentro de un repo, muestra ese repo. Si no, busca repos hasta 3 niveles por debajo (ignora `node_modules`; `.git` puede ser un archivo, como en los worktrees).
