@@ -58,7 +58,7 @@ Cuando Claude va a ejecutar un `git commit` real y el repo tiene cambios sin con
 ## Actualizar
 
 ```sh
-uv tool upgrade git-explain                      # gex (reemplaza el antiguo `revisar`; si no, usa `uv tool install --force git+https://github.com/xklbr/git-explain`)
+uv tool install --force git+https://github.com/xklbr/git-explain  # gex (`uv tool upgrade` no detecta los cambios)
 claude plugin marketplace update git-explain     # trae la última versión del plugin
 claude plugin update git-explain@git-explain     # reinicia Claude Code después
 ```
