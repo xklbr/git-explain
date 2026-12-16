@@ -2,6 +2,22 @@
 
 Terminal para ver en un solo scroll todos los cambios sin confirmar de varios repos git y pedirle a Claude que explique cada línea cambiada. Está pensada para reemplazar la vista de cambios de VS Code.
 
+## Cómo se ve
+
+![Vista de gex con tres repos en la barra lateral y los cambios de un archivo, con un icono en cada línea añadida](docs/vista.png)
+
+Todos los repos con cambios en un solo scroll, con un icono en cada línea que ya tiene explicación.
+
+![Vista de gex con la explicación de una línea abierta, con los apartados «Qué hace» y «Por qué»](docs/explicacion.png)
+
+Al abrir una línea ves qué hace el cambio y por qué. Las imágenes son del diseño; en la terminal la distribución es la misma, con detalles visuales distintos.
+
+Cuando Claude va a hacer un commit:
+
+1. Se abre `gex` al lado.
+2. Revisas y cierras con `q`.
+3. Apruebas o rechazas el commit.
+
 ## Instalación
 
 Pega esta línea en Claude Code y él instala todo:
